@@ -10,11 +10,12 @@ import shutil
 import ssl
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPSHandler, HTTPRedirectHandler, build_opener
+from urllib.request import HTTPSHandler, HTTPRedirectHandler, Request, build_opener
 from zipfile import BadZipFile, ZipFile
 
 
 DESTINATION = Path("app/libs/discord_partner_sdk.aar")
+USER_AGENT = "Kizzy-CI/1.0 (GitHub Actions build download)"
 
 
 class InstallError(Exception):
@@ -50,7 +51,8 @@ def fetch(source, temp):
     if source.lower().startswith("https://"):
         opener = build_opener(HttpsOnlyRedirect(), HTTPSHandler(context=ssl.create_default_context()))
         try:
-            with opener.open(source, timeout=90) as response, temp.open("wb") as output:
+            request = Request(source, headers={"User-Agent": USER_AGENT})
+            with opener.open(request, timeout=90) as response, temp.open("wb") as output:
                 shutil.copyfileobj(response, output)
                 return response.headers.get_content_type() == "text/html"
         except HTTPError as error:
