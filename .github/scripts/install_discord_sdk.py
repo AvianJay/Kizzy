@@ -5,6 +5,7 @@ from binascii import Error as Base64Error
 from http.client import HTTPException
 import os
 from pathlib import Path
+import re
 import shutil
 import ssl
 from urllib.error import HTTPError, URLError
@@ -27,6 +28,24 @@ class HttpsOnlyRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def http_error_message(error):
+    # Never log the URL, request headers, response body, or redirect locations.
+    headers = error.headers or {}
+    cf_ray = headers.get("cf-ray", "")
+    cf_error_code = headers.get("cf-error-code", "")
+    diagnostics = []
+    if headers.get("cf-mitigated") == "challenge":
+        diagnostics.append("Cloudflare challenge")
+    if re.fullmatch(r"[0-9]{4}", cf_error_code):
+        diagnostics.append(f"Cloudflare error {cf_error_code}")
+    if re.fullmatch(r"[a-fA-F0-9]{16}(?:-[A-Z]{3})?", cf_ray):
+        diagnostics.append(f"CF-Ray {cf_ray}")
+    summary = f"The download server returned HTTP {error.code}."
+    if diagnostics:
+        summary += " " + "; ".join(diagnostics) + "."
+    return summary + " Verify that the runner is authorized to access the direct AAR download URL."
+
+
 def fetch(source, temp):
     if source.lower().startswith("https://"):
         opener = build_opener(HttpsOnlyRedirect(), HTTPSHandler(context=ssl.create_default_context()))
@@ -35,7 +54,7 @@ def fetch(source, temp):
                 shutil.copyfileobj(response, output)
                 return response.headers.get_content_type() == "text/html"
         except HTTPError as error:
-            raise InstallError(f"The download server returned HTTP {error.code}. Use a direct URL the runner can access without logging in.") from None
+            raise InstallError(http_error_message(error)) from None
         except URLError as error:
             if isinstance(error.reason, ssl.SSLCertVerificationError):
                 raise InstallError("The AAR host's HTTPS certificate could not be verified.") from None
