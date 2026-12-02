@@ -20,10 +20,6 @@ annotation class Base
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
-annotation class Discord
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
 annotation class Github
 
 @Qualifier

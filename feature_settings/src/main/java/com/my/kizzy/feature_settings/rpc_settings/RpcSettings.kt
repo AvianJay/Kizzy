@@ -28,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cached
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -84,16 +83,10 @@ fun RpcSettings(onBackPressed: () -> Boolean) {
     var rpcButtons by remember {
         mutableStateOf(Json.decodeFromString<RpcButtons>(Prefs[Prefs.RPC_BUTTONS_DATA, "{}"]))
     }
-    var customActivityStatus by remember {
-        mutableStateOf(Prefs[Prefs.CUSTOM_ACTIVITY_STATUS, "dnd"])
-    }
     var customActivityType by remember {
         mutableStateOf(Prefs[Prefs.CUSTOM_ACTIVITY_TYPE, 0].toString())
     }
     var showActivityTypeDialog by remember {
-        mutableStateOf(false)
-    }
-    var showActivityStatusDialog by remember {
         mutableStateOf(false)
     }
     var showApplicationIdDialog by remember {
@@ -162,15 +155,6 @@ fun RpcSettings(onBackPressed: () -> Boolean) {
                     showActivityTypeDialog = true
                 }
 
-            }
-            item {
-                SettingItem(
-                    title = stringResource(id = R.string.custom_activity_status),
-                    description = stringResource(id = R.string.custom_activity_status_desc),
-                    icon = Icons.Default.DoNotDisturbOn
-                ) {
-                    showActivityStatusDialog = true
-                }
             }
             item {
                 PreferenceSwitch(
@@ -386,30 +370,6 @@ fun RpcSettings(onBackPressed: () -> Boolean) {
                         }
                     }) {
                         Text(text = stringResource(R.string.save))
-                    }
-                }
-            )
-        }
-
-        if (showActivityStatusDialog) {
-            AlertDialog(
-                onDismissRequest = {
-                    showActivityStatusDialog = false
-                },
-                confirmButton = {},
-                text = {
-
-                    Column {
-                        Constants.ACTIVITY_STATUS.forEach { (resId, value) ->
-                            SingleChoiceItem(
-                                text = stringResource(resId),
-                                selected = value == customActivityStatus
-                            ) {
-                                customActivityStatus = value
-                                Prefs[Prefs.CUSTOM_ACTIVITY_STATUS] = value
-                                showActivityStatusDialog = false
-                            }
-                        }
                     }
                 }
             )

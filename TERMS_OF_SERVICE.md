@@ -2,7 +2,7 @@
 
 ### Privacy Policy
 
-I take your privacy very seriously. **Kizzy** does not collect any user data, and all sensitive information is securely stored in the local application database on your device.
+I take your privacy very seriously. **Kizzy** does not ask for your Discord credentials. When you enable Rich Presence, Kizzy sends the activity details you have selected to the Discord app on your device. If you enable image uploads, the selected image is sent to the configured image provider.
 
 ### **Kizzy** will use the following permissions to provide you with the service.
 

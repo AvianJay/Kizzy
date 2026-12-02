@@ -27,7 +27,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
@@ -82,7 +81,6 @@ import com.my.kizzy.ui.components.BackButton
 import com.my.kizzy.ui.components.RpcField
 import com.my.kizzy.ui.components.SwitchBar
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
 
 @Composable
 fun CustomRPC(
@@ -149,8 +147,7 @@ fun CustomRPC(
         )
     }
     if (state.showPreviewDialog) {
-        val json = Prefs[Prefs.USER_DATA, "{}"]
-        val user = Json.decodeFromString<User>(json)
+        val user = User(username = "Discord")
         PreviewDialog(
             user = user,
             rpc = state.rpcConfig,
@@ -201,7 +198,6 @@ fun CustomRpcScreen(
         }) { padding ->
         Column(modifier = Modifier.padding(padding)) {
             RpcTextFieldsColumn(
-                snackBarHostState = snackBarHostState,
                 uiState = state,
                 onEvent = onEvent
             )
@@ -213,9 +209,7 @@ fun CustomRpcScreen(
 private fun RpcTextFieldsColumn(
     onEvent: (UiEvent) -> Unit,
     uiState: UiState,
-    snackBarHostState: SnackbarHostState,
 ) {
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var isCustomRpcEnabled by remember {
         mutableStateOf(AppUtils.customRpcRunning())
@@ -403,97 +397,6 @@ private fun RpcTextFieldsColumn(
                 }
             }
 
-            val iconStatus = if (uiState.activityTypeIsExpanded)
-                Icons.Default.KeyboardArrowUp
-            else
-                Icons.Default.KeyboardArrowDown
-
-            item {
-                RpcField(
-                    value = platform,
-                    label = R.string.activity_platform,
-                    trailingIcon = {
-                        Icon(
-                            imageVector = iconStatus,
-                            contentDescription = null,
-                            modifier = Modifier.clickable {
-                                onEvent(UiEvent.TriggerPlatformDropDownMenu)
-                            })
-                    },
-                    content = {
-                        DropdownMenu(
-                            expanded = uiState.platformIsExpanded, onDismissRequest = {
-                                onEvent(UiEvent.TriggerPlatformDropDownMenu)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Constants.ACTIVITY_PLATFORMS.forEach { (label, value) ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(text = label)
-                                    },
-                                    onClick = {
-                                        onEvent(
-                                            UiEvent.SetFieldsFromConfig(
-                                                uiState.rpcConfig.copy(
-                                                    platform = value
-                                                )
-                                            )
-                                        )
-                                        onEvent(UiEvent.TriggerPlatformDropDownMenu)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                ) {
-                    onEvent(UiEvent.SetFieldsFromConfig(uiState.rpcConfig.copy(platform = it)))
-                }
-            }
-
-            item {
-                RpcField(
-                    value = status,
-                    label = R.string.activity_status_online_idle_dnd,
-                    trailingIcon = {
-                        Icon(
-                            imageVector = iconStatus,
-                            contentDescription = null,
-                            modifier = Modifier.clickable {
-                                onEvent(UiEvent.TriggerStatusDropDownMenu)
-                            })
-                    },
-                    content = {
-                        DropdownMenu(
-                            expanded = uiState.statusIsExpanded, onDismissRequest = {
-                                onEvent(UiEvent.TriggerStatusDropDownMenu)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Constants.ACTIVITY_STATUS.forEach { (resId, value) ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(text = stringResource(resId))
-                                    },
-                                    onClick = {
-                                        onEvent(
-                                            UiEvent.SetFieldsFromConfig(
-                                                uiState.rpcConfig.copy(
-                                                    status = value
-                                                )
-                                            )
-                                        )
-                                        onEvent(UiEvent.TriggerStatusDropDownMenu)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                ) {
-                    onEvent(UiEvent.SetFieldsFromConfig(uiState.rpcConfig.copy(status = it)))
-                }
-            }
-
             item {
                 RpcField(
                     value = button1, label = R.string.activity_button1_text,
@@ -664,27 +567,6 @@ private fun RpcTextFieldsColumn(
                 }
             }
             item {
-                AnimatedVisibility(visible = type == "1") {
-                    val streamUrlInfoText = stringResource(id = R.string.stream_url_info)
-                    RpcField(
-                        value = url,
-                        label = R.string.stream_url,
-                        trailingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                modifier = Modifier.clickable {
-                                    scope.launch {
-                                        snackBarHostState.showSnackbar(
-                                            message = streamUrlInfoText
-                                        )
-                                    }
-                                })
-                        }
-                    ) {
-                        onEvent(UiEvent.SetFieldsFromConfig(uiState.rpcConfig.copy(url = it)))
-                    }
-                }
                 Spacer(modifier = Modifier.size(100.dp))
             }
         }

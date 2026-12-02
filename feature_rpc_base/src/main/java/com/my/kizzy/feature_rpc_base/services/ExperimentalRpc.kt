@@ -355,7 +355,6 @@ class ExperimentalRpc : Service() {
             kizzyRPC.apply {
                 setName(finalName)
                 setType(appActivityTypes[effectivePackageName] ?: 0)
-                setStatus(Prefs[Prefs.CUSTOM_ACTIVITY_STATUS, "dnd"])
                 setDetails(finalDetails)
                 setState(finalState)
                 setStartTimestamps(finalTimestamps?.start)

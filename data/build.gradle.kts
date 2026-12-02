@@ -10,7 +10,6 @@ android {
     namespace = "com.my.kizzy.data"
     defaultConfig {
         buildConfigFieldFromGradleProperty("BASE_URL","BASE_URL")
-        buildConfigFieldFromGradleProperty("DISCORD_API_BASE_URL","DISCORD_API_URL")
         buildConfigFieldFromGradleProperty("GITHUB_API_BASE_URL","GITHUB_API_URL")
         buildConfigFieldFromGradleProperty("IMGUR_API_BASE_URL", "IMGUR_API_URL")
     }
@@ -24,7 +23,6 @@ dependencies {
     implementation (libs.ktor.logging)
     implementation (projects.common.preference)
     implementation (projects.common.resources)
-    implementation (projects.gateway)
     implementation (libs.blankj.utilcodex)
     testImplementation(libs.junit)
 }

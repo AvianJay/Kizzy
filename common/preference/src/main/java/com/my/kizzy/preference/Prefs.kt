@@ -13,7 +13,6 @@
 package com.my.kizzy.preference
 
 import com.my.kizzy.domain.model.release.Release
-import com.my.kizzy.domain.model.user.User
 import com.my.kizzy.preference.Prefs.isMediaAppEnabled
 import com.my.kizzy.preference.Prefs.saveMediaAppToPrefs
 import com.tencent.mmkv.MMKV
@@ -98,14 +97,6 @@ object Prefs {
         set(ENABLED_MEDIA_APPS, Json.encodeToString(enabledPackages))
     }
 
-    fun getUser(): User? {
-        val userJson = get(USER_DATA, "")
-        return when {
-            userJson.isNotEmpty() -> Json.decodeFromString(userJson)
-            else -> null
-        }
-    }
-
     fun getSavedLatestRelease(): Release? {
         val json = get(LATEST_RELEASE, "")
         return when {
@@ -132,12 +123,11 @@ object Prefs {
         }
     }
 
-    //User Preferences
-    const val USER_DATA = "user" //Json Data Referencing User_Data class
-    const val TOKEN = "token"
-    const val USER_ID = "user-id"
-    const val USER_BIO = "user-bio"
-    const val USER_NITRO = "user-nitro"
+    /** Upgrades from the embedded Discord login must not keep its cached credentials. */
+    fun removeLegacyDiscordAccount() {
+        listOf("token", "user", "user-id", "user-bio", "user-nitro").forEach(::remove)
+    }
+
     const val LAST_RUN_CONSOLE_RPC = "last_run_console_rpc"
     const val LAST_RUN_CUSTOM_RPC = "last_run_custom_rpc"
     const val LANGUAGE = "language"
@@ -180,7 +170,6 @@ object Prefs {
     const val PALETTE_STYLE = "palette_style"
 
     const val APPLY_FIELDS_FROM_LAST_RUN_RPC = "enable_setting_from_last_config"
-    const val CUSTOM_ACTIVITY_STATUS = "custom_activity_status"
 
     const val LATEST_RELEASE = "latest_release"
 

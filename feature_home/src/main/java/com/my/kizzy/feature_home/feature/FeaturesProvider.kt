@@ -33,7 +33,6 @@ fun homeFeaturesProvider(
     navigateTo: (String) -> Unit,
     hasUsageAccess: MutableState<Boolean>,
     hasNotificationAccess: MutableState<Boolean>,
-    userVerified: Boolean,
 ): List<HomeFeature> {
     val ctx = LocalContext.current
     return listOf(
@@ -148,7 +147,7 @@ fun homeFeaturesProvider(
                     ctx.stopService(Intent(ctx, ExperimentalRpc::class.java))
             },
             shape = RoundedCornerShape(20.dp, 44.dp, 20.dp, 44.dp),
-            showSwitch = hasUsageAccess.value && hasNotificationAccess.value && userVerified,
+            showSwitch = hasUsageAccess.value && hasNotificationAccess.value,
             tooltipText = stringResource(id = R.string.main_experimentalRpc_details),
             featureDocsLink = ToolTipContent.EXPERIMENTAL_RPC_DOCS_LINK
         ),

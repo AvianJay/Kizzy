@@ -38,3 +38,6 @@ local.properties
 .idea/jarRepositories.xml
 .idea/navEditor.xml
 /.idea/
+
+# Discord Social SDK is distributed separately.
+/app/libs/discord_partner_sdk.aar

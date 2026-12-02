@@ -28,7 +28,6 @@ import com.blankj.utilcode.util.AppUtils
 import com.blankj.utilcode.util.FileIOUtils
 import com.blankj.utilcode.util.FileUtils
 import com.my.kizzy.data.remote.ApiResponse
-import com.my.kizzy.data.remote.ExternalAsset
 import com.my.kizzy.data.remote.ImgurResponse
 import com.my.kizzy.data.rpc.RpcImage
 import com.my.kizzy.preference.Prefs
@@ -42,17 +41,6 @@ suspend fun HttpResponse.toImageURL(): String? {
     return try {
         if (this.status == HttpStatusCode.OK)
             this.body<ImgurResponse>().data.link
-        else
-            null
-    } catch (e: Exception) {
-        null
-    }
-}
-
-suspend fun HttpResponse.toExternalAsset(): String? {
-    return try {
-        if (this.status == HttpStatusCode.OK)
-            "mp:" + this.body<Array<ExternalAsset>>().first().externalAssetPath
         else
             null
     } catch (e: Exception) {
@@ -117,6 +105,17 @@ fun ApplicationInfo.toBitmap(context: Context): Bitmap? {
     }
     return bitmap
 }
+// Old presets and uploaded images can contain Discord gateway attachment paths.
+fun String.toPresenceImage(): String? {
+    val value = trim().removePrefix("mp:").trimStart('/')
+    return when {
+        value.startsWith("https://", ignoreCase = true) || value.startsWith("http://", ignoreCase = true) -> value
+        value.startsWith("attachments/") || value.startsWith("ephemeral-attachments/") -> "https://cdn.discordapp.com/$value"
+        value.matches(Regex("[a-zA-Z0-9_]{1,64}")) -> value // Registered application asset key.
+        else -> null
+    }
+}
+
 fun String.toRpcImage(): RpcImage? {
     return if (this.isBlank())
         null

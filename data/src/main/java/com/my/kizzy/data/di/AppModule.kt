@@ -15,7 +15,6 @@ package com.my.kizzy.data.di
 import com.my.kizzy.data.BuildConfig
 import com.my.kizzy.data.remote.ApiService
 import com.my.kizzy.data.remote.Base
-import com.my.kizzy.data.remote.Discord
 import com.my.kizzy.data.remote.Github
 import com.my.kizzy.data.remote.Imgur
 import com.my.kizzy.data.remote.ImgurApiService
@@ -44,11 +43,6 @@ object AppModule {
     @Singleton
     @Base
     fun provideBaseUrl() = BuildConfig.BASE_URL
-
-    @Provides
-    @Singleton
-    @Discord
-    fun provideDiscordBaseUrl() = BuildConfig.DISCORD_API_BASE_URL
 
     @Provides
     @Singleton

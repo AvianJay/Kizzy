@@ -70,10 +70,9 @@ fun StartUp(
     usageAccessStatus: MutableState<Boolean>,
     mediaControlStatus: MutableState<Boolean>,
     navigateToLanguages: () -> Unit = {},
-    navigateToLogin: () -> Unit = {},
+    navigateToDiscord: () -> Unit = {},
     navigateToHome: () -> Unit = {}
 ) {
-    val user = Prefs.getUser()
     val context = LocalContext.current
     val storagePermissionState = rememberPermissionState(
         android.Manifest.permission.WRITE_EXTERNAL_STORAGE
@@ -208,10 +207,10 @@ fun StartUp(
                     )
                 }
                 item {
-                    SetupCard(title = stringResource(id = R.string.account),
-                        description = user?.username ?: stringResource(id = R.string.login_with_discord)
+                    SetupCard(title = stringResource(id = R.string.discord_presence_title),
+                        description = stringResource(id = R.string.discord_presence_no_login)
                         ) {
-                        navigateToLogin()
+                        navigateToDiscord()
                     }
                 }
                 item {

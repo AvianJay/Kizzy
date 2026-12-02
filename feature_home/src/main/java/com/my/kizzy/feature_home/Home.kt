@@ -28,9 +28,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -152,7 +151,7 @@ fun Home(
                 LargeTopAppBar(
                     title = {
                         Text(
-                            text = stringResource(id = R.string.welcome) + ", ${user?.globalName ?: user?.username ?: ""}",
+                            text = stringResource(id = R.string.welcome) + (user?.let { ", ${it.globalName ?: it.username.orEmpty()}" }.orEmpty()),
                             style = if (isCollapsed) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge,
                             maxLines = if (isCollapsed) 1 else Int.MAX_VALUE,
                             overflow = if (isCollapsed) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
@@ -229,8 +228,8 @@ fun Home(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = Icons.Outlined.Person,
-                                    contentDescription = Icons.Default.Person.name,
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = stringResource(R.string.discord_presence_title),
                                 )
                             }
                         }

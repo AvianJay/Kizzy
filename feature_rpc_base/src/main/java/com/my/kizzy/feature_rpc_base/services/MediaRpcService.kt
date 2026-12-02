@@ -33,7 +33,6 @@ import com.my.kizzy.feature_rpc_base.Constants
 import com.my.kizzy.feature_rpc_base.setLargeIcon
 import com.my.kizzy.preference.Prefs
 import com.my.kizzy.preference.Prefs.MEDIA_RPC_ENABLE_TIMESTAMPS
-import com.my.kizzy.preference.Prefs.TOKEN
 import com.my.kizzy.resources.R
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
@@ -71,8 +70,6 @@ class MediaRpcService : Service() {
     @SuppressLint("WakelockTimeout")
     override fun onCreate() {
         super.onCreate()
-        val token = Prefs[TOKEN, ""]
-        if (token.isEmpty()) stopSelf()
         setupWakeLock()
         val intent = Intent(this, MediaRpcService::class.java)
         intent.action = Constants.ACTION_STOP_SERVICE
@@ -147,7 +144,6 @@ class MediaRpcService : Service() {
                     setState(playingMedia.state)
                     setStartTimestamps(if (enableTimestamps) playingMedia.time?.start else null)
                     setStopTimestamps(if (enableTimestamps) playingMedia.time?.end else null)
-                    setStatus(Prefs[Prefs.CUSTOM_ACTIVITY_STATUS, "dnd"])
                     setLargeImage(playingMedia.largeImage, playingMedia.largeText)
                     setSmallImage(playingMedia.smallImage, playingMedia.smallText)
                     if (Prefs[Prefs.USE_RPC_BUTTONS, false]) {

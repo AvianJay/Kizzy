@@ -37,7 +37,7 @@
 
 <div align="center">
 <h1>Kizzy</h1>
-<h4>A Discord Rich Presence manager for Android fully written in Kotlin.
+<h4>A Discord Rich Presence manager for Android.
 </h4>
 <p>
 <img src="https://user-images.githubusercontent.com/68665948/207303492-c537af75-0d63-49e9-91c5-97114d974883.png" width=60%/>
@@ -59,9 +59,7 @@ Check out our [QuickStart Guide](https://kizzydocs.vercel.app/quickstart/install
 > **Warning**
 > If you're thinking about downloading a Kizzy clone or app from any third-party service (other than the ones listed in our repository), think again! We can't be held responsible for any issues that may arise with your account as a result. Stay safe and stick to our trusted download links for the genuine app.
 
-> **Warning**
-> This app uses the Discord Gateway connection. Use this at your own risk.
-However people have been using custom rich presence for past 4-5 years and there's is still no case of account getting terminated.
+Kizzy uses the Discord Social SDK (1.10+) to publish Rich Presence through the Discord app on the same device. Install Discord and sign in there; Kizzy does not require a separate login, OAuth authorization, or a user token.
 
 
 <a href="https://github.com/dead8309/Kizzy/releases/latest">
@@ -93,7 +91,6 @@ However people have been using custom rich presence for past 4-5 years and there
 - [x] Detects current Running app
 - [x] Detects Current Playing media
 - [x] Optional timestamps
-- [x] Custom Status
 - [x] Save/Load presence configs
 - [x] Material You theme
 - [x] Translations
@@ -124,10 +121,19 @@ For building the app locally
 ```console
 git clone https://github.com/dead8309/Kizzy.git
 ```
-> Building
-- Open Android Studio
-- Import the project
-- Click on Build and Run
+### Build with Discord Rich Presence
+
+1. Enable the Social SDK for your application in the [Discord Developer Portal](https://discord.com/developers/applications) and download the C++ SDK, version 1.10 or later. Place its `discord_partner_sdk.aar` in `app/libs/` (not in Git).
+2. Install Android SDK 36, NDK `28.2.13676358`, and CMake `3.22.1`, then run `./gradlew :app:assembleDebug -PrequireDiscordSdk=true`. Without the AAR, a plain debug build compiles but cannot publish Rich Presence.
+3. In Kizzy's RPC settings, set the **Application ID** to your registered Discord application ID if you are not using Kizzy's default ID. In Discord, allow sharing your activity status.
+
+The SDK does not change your Discord online status or spoof the originating device. Old saved presets can still be loaded, but their gateway-only status, platform, and streaming URL fields are ignored. Public image URLs and registered app asset keys can be used directly. Expired Discord attachment links or old proxy-only image paths may need replacing.
+
+### GitHub Actions
+
+Create the repository Actions secret **`DISCORD_SDK_AAR`**. Use a private HTTPS download URL for the AAR (for example, a pre-signed object URL valid at build time). Raw AARs normally exceed GitHub's 48 KB secret limit; base64 is supported only if the encoded file fits. Do not commit the AAR or paste the URL into workflow YAML.
+
+Pushes to `master` and manually dispatched builds require the secret and upload the SDK-enabled APK. Pull requests never receive the secret and only compile the SDK-less build.
 
 ## Translate
 See [Contribute for Translation](https://github.com/dead8309/Kizzy/issues/2#issue-1370365856)

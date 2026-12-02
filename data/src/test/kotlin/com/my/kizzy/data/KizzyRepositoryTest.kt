@@ -46,7 +46,6 @@ class KizzyRepositoryTest {
         )
         imgurService = ImgurApiService(
             client = client,
-            discordBaseUrl = BuildConfig.DISCORD_API_BASE_URL,
             imgurBaseUrl = BuildConfig.IMGUR_API_BASE_URL,
         )
         kizzyRepository = KizzyRepositoryImpl(apiService,imgurService)

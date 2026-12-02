@@ -15,7 +15,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
-import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
@@ -29,13 +28,6 @@ class ApiService @Inject constructor(
     @Base private val baseUrl: String,
     @Github private val githubBaseUrl: String,
 ) {
-    suspend fun getImage(url: String) = runCatching {
-        client.get {
-            url("$baseUrl/image")
-            parameter("url", url)
-        }
-    }
-
     suspend fun uploadImage(file: File) = runCatching {
         client.post {
             url("$baseUrl/upload")

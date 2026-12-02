@@ -167,22 +167,19 @@ class AppDetectionService : Service() {
     }
 
     private suspend fun handleEnabledPackage(packageName: String, rpcButtons: RpcButtons) {
-        if (!kizzyRPC.isRpcRunning()) {
-            kizzyRPC.apply {
-                setName(AppUtils.getAppName(packageName))
-                setStartTimestamps(System.currentTimeMillis())
-                setStatus(Prefs[Prefs.CUSTOM_ACTIVITY_STATUS, "dnd"])
-                setLargeImage(RpcImage.ApplicationIcon(packageName, this@AppDetectionService))
-                if (Prefs[Prefs.USE_RPC_BUTTONS, false]) {
-                    with(rpcButtons) {
-                        setButton1(button1.takeIf { it.isNotEmpty() })
-                        setButton1URL(button1Url.takeIf { it.isNotEmpty() })
-                        setButton2(button2.takeIf { it.isNotEmpty() })
-                        setButton2URL(button2Url.takeIf { it.isNotEmpty() })
-                    }
+        kizzyRPC.apply {
+            setName(AppUtils.getAppName(packageName))
+            setStartTimestamps(System.currentTimeMillis())
+            setLargeImage(RpcImage.ApplicationIcon(packageName, this@AppDetectionService))
+            if (Prefs[Prefs.USE_RPC_BUTTONS, false]) {
+                with(rpcButtons) {
+                    setButton1(button1.takeIf { it.isNotEmpty() })
+                    setButton1URL(button1Url.takeIf { it.isNotEmpty() })
+                    setButton2(button2.takeIf { it.isNotEmpty() })
+                    setButton2URL(button2Url.takeIf { it.isNotEmpty() })
                 }
-                build()
             }
+            build()
         }
         notificationManager.notify(
             Constants.NOTIFICATION_ID, notificationBuilder

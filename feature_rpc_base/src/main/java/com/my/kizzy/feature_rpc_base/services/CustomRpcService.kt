@@ -98,9 +98,7 @@ class CustomRpcService : Service() {
                         setDetails(it.details.ifEmpty { null })
                         setState(it.state.ifEmpty { null })
                         setPartySize(it.partyCurrentSize.toIntOrNull(), it.partyMaxSize.toIntOrNull())
-                        setStatus(it.status.ifEmpty { "online" })
                         setType(it.type.toIntOrNull() ?: 0)
-                        setPlatform(it.platform.ifEmpty { null })
                         setStartTimestamps(it.timestampsStart.toLongOrNull())
                         setStopTimestamps(it.timestampsStop.toLongOrNull())
                         setButton1(it.button1.ifEmpty { null })
@@ -109,7 +107,6 @@ class CustomRpcService : Service() {
                         setButton2URL(it.button2link.ifEmpty { null })
                         setLargeImage(it.largeImg.toRpcImage(), it.largeText)
                         setSmallImage(it.smallImg.toRpcImage(), it.smallText)
-                        setStreamUrl(it.url.ifEmpty { null })
                         build()
                     }
                 }

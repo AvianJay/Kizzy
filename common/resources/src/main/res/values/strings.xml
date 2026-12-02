@@ -219,4 +219,9 @@
     <string name="set_imgur_client_id">Set Imgur Client ID</string>
     <string name="set_imgur_client_id_desc">If images aren\'t showing using Imgur, you can try setting your own Client ID</string>
     <string name="show_song_as_title">Show Song as Title</string>
+    <string name="discord_presence_title">Discord Rich Presence</string>
+    <string name="discord_presence_no_login">No Kizzy login is needed. Install and sign in to the Discord app on this device.</string>
+    <string name="discord_presence_open">Open Discord</string>
+    <string name="discord_presence_sdk_missing">This build does not include the Discord Social SDK. It cannot publish Rich Presence.</string>
+    <string name="discord_presence_failed">Could not update Rich Presence. Open the Discord app, make sure you are signed in, and check the Application ID in Kizzy.</string>
 </resources>

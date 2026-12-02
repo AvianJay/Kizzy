@@ -1,10 +1,23 @@
 @file:Suppress("UnstableApiUsage")
 
+import java.util.zip.ZipFile
+
 plugins {
     id("kizzy.android.application")
     id("kizzy.android.application.compose")
     id("kizzy.android.hilt")
 }
+
+val discordSdk = file("libs/discord_partner_sdk.aar")
+val hasDiscordSdk = discordSdk.isFile
+if (!hasDiscordSdk && providers.gradleProperty("requireDiscordSdk").orNull == "true") {
+    error("Discord Social SDK is required. Put discord_partner_sdk.aar in app/libs.")
+}
+val discordAbis = if (hasDiscordSdk) ZipFile(discordSdk).use { aar ->
+    val abiDirectory = Regex("prefab/modules/discord_partner_sdk/libs/android\\.([^/]+)/abi\\.json")
+    aar.entries().asSequence().mapNotNull { abiDirectory.matchEntire(it.name)?.groupValues?.get(1) }.toSet()
+        .also { require(it.isNotEmpty()) { "The Discord AAR has no discord_partner_sdk Prefab ABI metadata." } }
+} else emptySet()
 
 android {
     namespace = "com.my.kizzy"
@@ -17,6 +30,20 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+    }
+    sourceSets.getByName("main").java.srcDir(if (hasDiscordSdk) "src/discordSdk/kotlin" else "src/noDiscordSdk/kotlin")
+    if (hasDiscordSdk) {
+        buildFeatures.prefab = true
+        ndkVersion = "28.2.13676358"
+        defaultConfig {
+            ndk.abiFilters.addAll(discordAbis)
+            externalNativeBuild.cmake.arguments.add("-DANDROID_STL=c++_shared")
+        }
+        externalNativeBuild.cmake {
+            path = file("src/discordSdk/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+        packaging.jniLibs.pickFirsts.add("**/libc++_shared.so")
     }
     buildTypes {
         release {
@@ -38,11 +65,14 @@ android {
     }
 }
 dependencies {
+    if (hasDiscordSdk) implementation(files(discordSdk))
     implementation (projects.domain)
     implementation (projects.theme)
     implementation (projects.featureStartup)
     implementation (projects.featureCrashHandler)
-    implementation (projects.featureProfile)
+    implementation (projects.data)
+    implementation (projects.common.resources)
+    implementation (projects.common.components)
     implementation (projects.featureAbout)
     implementation (projects.featureSettings)
     implementation (projects.featureLogs)

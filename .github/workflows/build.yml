@@ -2,42 +2,53 @@ name: Test Build
 
 on:
   push:
-    branches: [ "master" ]
-    paths-ignore:
-      - 'metadata/**'
+    branches: [master]
+    paths-ignore: ['metadata/**']
   pull_request:
-    branches: [ "master" ]
-    paths-ignore:
-      - 'metadata/**'
+    branches: [master]
+    paths-ignore: ['metadata/**']
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    name: Build Apk
+    name: Build APK
     runs-on: ubuntu-latest
     steps:
-      - name: Cancel previous runs
-        uses: styfle/cancel-workflow-action@0.5.0
+      - uses: actions/checkout@v4
         with:
-          access_token: ${{ github.token }}
+          persist-credentials: false
 
-      - uses: actions/checkout@v3
-
-      - name: Setup jdk-17
-        uses: actions/setup-java@main
+      - uses: actions/setup-java@v4
         with:
-          java-version: 17
-          distribution: 'adopt'
+          java-version: '17'
+          distribution: temurin
           cache: gradle
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Install Discord Social SDK
+        if: github.event_name != 'pull_request'
+        env:
+          DISCORD_SDK_AAR: ${{ secrets.DISCORD_SDK_AAR }}
+        run: python3 .github/scripts/install_discord_sdk.py
 
-      - name: Assemble Debug
-        run: ./gradlew assembleDebug
+      - name: Compile Debug without the private SDK
+        if: github.event_name == 'pull_request'
+        run: bash ./gradlew :app:assembleDebug
 
-      - name: Upload APK
+      - name: Assemble Debug with Discord Social SDK
+        if: github.event_name != 'pull_request'
+        run: bash ./gradlew :app:assembleDebug -PrequireDiscordSdk=true
+
+      - name: Upload SDK-enabled APK
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: apk-debug
-          path: app/build/outputs/apk/debug/**.apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

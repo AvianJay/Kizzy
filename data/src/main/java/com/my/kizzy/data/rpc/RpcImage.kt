@@ -19,6 +19,7 @@ import com.my.kizzy.preference.Prefs
 import com.my.kizzy.data.utils.getAppInfo
 import com.my.kizzy.data.utils.toBitmap
 import com.my.kizzy.data.utils.toFile
+import com.my.kizzy.data.utils.toPresenceImage
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -27,9 +28,7 @@ sealed class RpcImage {
     abstract suspend fun resolveImage(repository: KizzyRepository): String?
 
     class DiscordImage(val image: String) : RpcImage() {
-        override suspend fun resolveImage(repository: KizzyRepository): String {
-            return "mp:${image}"
-        }
+        override suspend fun resolveImage(repository: KizzyRepository): String? = image.toPresenceImage()
     }
 
     class ExternalImage(val image: String) : RpcImage() {
@@ -43,10 +42,8 @@ sealed class RpcImage {
         private val savedImages: HashMap<String, String> = Json.decodeFromString(data)
 
         override suspend fun resolveImage(repository: KizzyRepository): String? {
-            return if (savedImages.containsKey(packageName))
-                savedImages[packageName]
-            else
-                retrieveImageFromApi(packageName, context, repository)
+            return savedImages[packageName]?.toPresenceImage()
+                ?: retrieveImageFromApi(packageName, context, repository)
         }
 
         private suspend fun retrieveImageFromApi(
@@ -75,9 +72,7 @@ sealed class RpcImage {
             val data = Prefs[Prefs.SAVED_ARTWORK, "{}"]
             val schema = "${this.packageName}:${this.title}"
             val savedImages = Json.decodeFromString<HashMap<String, String>>(data)
-            return if (savedImages.containsKey(schema))
-                savedImages[schema]
-            else {
+            return savedImages[schema]?.toPresenceImage() ?: run {
                 val result = repository.uploadImage(bitmap.toFile(this.context, "art"))
                 result?.let {
                     savedImages[schema] = it

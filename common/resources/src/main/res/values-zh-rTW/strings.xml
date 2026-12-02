@@ -219,4 +219,9 @@
     <string name="set_imgur_client_id">Set Imgur Client ID</string>
     <string name="set_imgur_client_id_desc">If images aren\'t showing using Imgur, you can try setting your own Client ID</string>
     <string name="show_song_as_title">Show Song as Title</string>
+    <string name="discord_presence_title">Discord Rich Presence</string>
+    <string name="discord_presence_no_login">Kizzy 不用登入。請在這部裝置安裝並登入 Discord App。</string>
+    <string name="discord_presence_open">開啟 Discord</string>
+    <string name="discord_presence_sdk_missing">此版本未包含 Discord Social SDK，無法發佈 Rich Presence。</string>
+    <string name="discord_presence_failed">無法更新 Rich Presence。請開啟 Discord App 並確認已登入，再檢查 Kizzy 的應用程式 ID。</string>
 </resources>

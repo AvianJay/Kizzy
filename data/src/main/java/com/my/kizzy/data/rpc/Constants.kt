@@ -12,8 +12,6 @@
 
 package com.my.kizzy.data.rpc
 
-import com.my.kizzy.resources.R
-
 object Constants {
     const val NINTENDO_LINK =
         "https://media.discordapp.net/attachments/948828217312178227/1018855932496719932/default.png"
@@ -43,23 +41,5 @@ object Constants {
         "Listening" to 2,
         "Watching" to 3,
         "Competing" to 5
-    )
-    val ACTIVITY_STATUS = mapOf(
-        R.string.status_online to "online",
-        R.string.status_idle to "idle",
-        R.string.status_dnd to "dnd",
-        R.string.status_offline to "offline",
-        R.string.status_invisible_offline to "invisible"
-    )
-
-    val ACTIVITY_PLATFORMS = mapOf(
-        "Android" to "android",
-        "Desktop" to "desktop",
-        "Embedded" to "embedded",
-        "IOS" to "ios",
-        "PlayStation 4" to "ps4",
-        "PlayStation 5" to "ps5",
-        "Samsung" to "samsung",
-        "Xbox" to "xbox",
     )
 }

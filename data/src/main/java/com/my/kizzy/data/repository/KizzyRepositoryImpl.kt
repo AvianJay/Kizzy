@@ -18,7 +18,7 @@ import com.my.kizzy.data.remote.ImgurApiService
 import com.my.kizzy.data.remote.toGame
 import com.my.kizzy.data.rpc.Constants
 import com.my.kizzy.data.utils.toAttachmentAsset
-import com.my.kizzy.data.utils.toExternalAsset
+import com.my.kizzy.data.utils.toPresenceImage
 import com.my.kizzy.data.utils.toImageURL
 import com.my.kizzy.domain.model.Contributor
 import com.my.kizzy.domain.model.Game
@@ -36,20 +36,14 @@ class KizzyRepositoryImpl @Inject constructor(
     private val imgurApi: ImgurApiService,
 ) : KizzyRepository {
 
-    override suspend fun getImage(url: String): String? {
-        return if (Prefs[Prefs.USE_IMGUR, false]) {
-            imgurApi.getImage(url, Prefs[Prefs.TOKEN]).getOrNull()?.toExternalAsset()
-        } else {
-            api.getImage(url).getOrNull()?.toAttachmentAsset()
-        }
-    }
+    override suspend fun getImage(url: String): String? = url.toPresenceImage()
 
     override suspend fun uploadImage(file: File): String? {
         return if (Prefs[Prefs.USE_IMGUR, false]) {
             imgurApi.uploadImage(file, Prefs[Prefs.IMGUR_CLIENT_ID, Constants.IMGUR_CLIENT_ID])
-                .getOrNull()?.toImageURL()?.let { this.getImage(it) }
+                .getOrNull()?.toImageURL()?.toPresenceImage()
         } else {
-            api.uploadImage(file).getOrNull()?.toAttachmentAsset()
+            api.uploadImage(file).getOrNull()?.toAttachmentAsset()?.toPresenceImage()
         }
     }
 
