@@ -79,12 +79,16 @@ def validate(temp, html_response):
         with ZipFile(temp) as aar:
             names = set(aar.namelist())
             module = "prefab/modules/discord_partner_sdk/"
-            if not {"AndroidManifest.xml", "classes.jar"} <= names:
-                raise InstallError("The extracted file is not a valid Android AAR.")
+            if "AndroidManifest.xml" not in names:
+                raise InstallError("The Android AAR is missing its root AndroidManifest.xml.")
+            if "classes.dex" in names:
+                raise InstallError("The download is an Android APK, not the Discord SDK AAR.")
             if not {"prefab/prefab.json", module + "module.json"} <= names:
                 raise InstallError("The downloaded AAR does not contain the Discord Social SDK Prefab package.")
             if not any(name.startswith(module + "libs/android.") and name.endswith("/abi.json") for name in names):
                 raise InstallError("The downloaded AAR is missing Discord Social SDK ABI metadata.")
+            if "classes.jar" not in names and not any(name.startswith("libs/") and name.endswith(".jar") for name in names):
+                raise InstallError("The Discord AAR has Prefab metadata but no JAR with the Android SDK classes.")
             if aar.testzip() is not None:
                 raise InstallError("The downloaded AAR is corrupted.")
     except BadZipFile:
@@ -96,13 +100,16 @@ def validate(temp, html_response):
 def select_aar(download, extracted, html_response):
     try:
         with ZipFile(download) as archive:
-            if "AndroidManifest.xml" in archive.namelist():
+            names = set(archive.namelist())
+            if "AndroidManifest.xml" in names and "prefab/prefab.json" in names:
                 return download
             candidates = [
                 entry for entry in archive.infolist()
                 if not entry.is_dir() and PurePosixPath(entry.filename).name == DESTINATION.name
             ]
             if not candidates:
+                if "AndroidManifest.xml" in names:
+                    return download
                 raise InstallError("The downloaded ZIP does not contain discord_partner_sdk.aar (the Android SDK).")
             if len(candidates) > 1:
                 raise InstallError("The downloaded ZIP contains multiple Discord SDK AARs. Use a direct URL to the intended AAR.")
@@ -128,6 +135,7 @@ def install(source):
         aar = select_aar(temp, extracted, html_response)
         validate(aar, html_response=False)
         aar.replace(DESTINATION)
+        print("Installed the Discord Social SDK Android AAR" + (" from the SDK ZIP." if aar == extracted else "."))
     finally:
         temp.unlink(missing_ok=True)
         extracted.unlink(missing_ok=True)
