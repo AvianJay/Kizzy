@@ -4,7 +4,7 @@ import base64
 from binascii import Error as Base64Error
 from http.client import HTTPException
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import ssl
@@ -16,6 +16,7 @@ from zipfile import BadZipFile, ZipFile
 
 DESTINATION = Path("app/libs/discord_partner_sdk.aar")
 USER_AGENT = "Kizzy-CI/1.0 (GitHub Actions build download)"
+MAX_NESTED_AAR_BYTES = 512 * 1024 * 1024
 
 
 class InstallError(Exception):
@@ -79,7 +80,7 @@ def validate(temp, html_response):
             names = set(aar.namelist())
             module = "prefab/modules/discord_partner_sdk/"
             if not {"AndroidManifest.xml", "classes.jar"} <= names:
-                raise InstallError("The downloaded ZIP is not an Android AAR. Use the AAR inside the SDK download, not the full SDK archive.")
+                raise InstallError("The extracted file is not a valid Android AAR.")
             if not {"prefab/prefab.json", module + "module.json"} <= names:
                 raise InstallError("The downloaded AAR does not contain the Discord Social SDK Prefab package.")
             if not any(name.startswith(module + "libs/android.") and name.endswith("/abi.json") for name in names):
@@ -92,15 +93,44 @@ def validate(temp, html_response):
         raise InstallError("The download did not return a valid AAR (ZIP archive).") from None
 
 
+def select_aar(download, extracted, html_response):
+    try:
+        with ZipFile(download) as archive:
+            if "AndroidManifest.xml" in archive.namelist():
+                return download
+            candidates = [
+                entry for entry in archive.infolist()
+                if not entry.is_dir() and PurePosixPath(entry.filename).name == DESTINATION.name
+            ]
+            if not candidates:
+                raise InstallError("The downloaded ZIP does not contain discord_partner_sdk.aar (the Android SDK).")
+            if len(candidates) > 1:
+                raise InstallError("The downloaded ZIP contains multiple Discord SDK AARs. Use a direct URL to the intended AAR.")
+            entry = candidates[0]
+            if entry.file_size > MAX_NESTED_AAR_BYTES:
+                raise InstallError("The AAR inside the downloaded ZIP exceeds the supported size.")
+            # Copy only the expected entry to a fixed path; never extract archive paths.
+            with archive.open(entry) as source, extracted.open("wb") as output:
+                shutil.copyfileobj(source, output)
+            return extracted
+    except BadZipFile:
+        # Report HTML, non-ZIP data or a broken outer archive using existing safe diagnostics.
+        validate(download, html_response)
+        raise InstallError("The downloaded SDK archive is corrupted.") from None
+
+
 def install(source):
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     temp = DESTINATION.with_suffix(".download")
+    extracted = DESTINATION.with_suffix(".extracted")
     try:
         html_response = fetch(source, temp)
-        validate(temp, html_response)
-        temp.replace(DESTINATION)
+        aar = select_aar(temp, extracted, html_response)
+        validate(aar, html_response=False)
+        aar.replace(DESTINATION)
     finally:
         temp.unlink(missing_ok=True)
+        extracted.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

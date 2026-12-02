@@ -131,7 +131,7 @@ The SDK does not change your Discord online status or spoof the originating devi
 
 ### GitHub Actions
 
-Create the repository Actions secret **`DISCORD_SDK_AAR`**. Use a private HTTPS download URL for the AAR (for example, a pre-signed object URL valid at build time). Raw AARs normally exceed GitHub's 48 KB secret limit; base64 is supported only if the encoded file fits. Do not commit the AAR or paste the URL into workflow YAML.
+Create the repository Actions secret **`DISCORD_SDK_AAR`**. Use a private HTTPS download URL for the AAR, or for a Discord SDK ZIP containing one `discord_partner_sdk.aar` (for example, a pre-signed object URL valid at build time). Raw AARs normally exceed GitHub's 48 KB secret limit; base64 is supported only if the encoded file fits. Do not commit the AAR or paste the URL into workflow YAML.
 
 Pushes to `master` and manually dispatched builds require the secret and upload the SDK-enabled APK. Pull requests never receive the secret and only compile the SDK-less build.
 
