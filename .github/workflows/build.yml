@@ -37,6 +37,9 @@ jobs:
           DISCORD_SDK_AAR: ${{ secrets.DISCORD_SDK_AAR }}
         run: python3 .github/scripts/install_discord_sdk.py
 
+      - name: Run deterministic regression tests
+        run: bash ./gradlew :data:testDebugUnitTest --tests 'com.my.kizzy.data.VersionTest' --tests 'com.my.kizzy.data.get_current_data.media.MediaPlaybackEndDelayTest' --tests 'com.my.kizzy.data.utils.PresenceImageTest'
+
       - name: Compile Debug without the private SDK
         if: github.event_name == 'pull_request'
         run: bash ./gradlew :app:assembleDebug

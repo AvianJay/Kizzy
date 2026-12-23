@@ -130,7 +130,7 @@ git clone https://github.com/dead8309/Kizzy.git
 2. Install Android SDK 36, NDK `28.2.13676358`, and CMake `3.22.1`, then run `./gradlew :app:assembleDebug -PrequireDiscordSdk=true`. Without the AAR, a plain debug build compiles but cannot publish Rich Presence.
 3. In Kizzy's RPC settings, set the **Application ID** to your registered Discord application ID if you are not using Kizzy's default ID. In Discord, allow sharing your activity status.
 
-The SDK does not change your Discord online status or spoof the originating device. Old saved presets can still be loaded, but their gateway-only status, platform, and streaming URL fields are ignored. Public image URLs and registered app asset keys can be used directly. Expired Discord attachment links or old proxy-only image paths may need replacing.
+The SDK does not change your Discord online status or spoof the originating device. Old saved presets can still be loaded, but their gateway-only status, platform, and streaming URL fields are ignored. Public image URLs and registered app asset keys can be used directly. Ordinary Discord CDN attachment URLs are wrapped using the fork's `dccdngen.avianjay.sbs` refresh service, which redirects to refreshed Discord URLs. The relay receives the original attachment URL, including any signing parameters. Imgur, external URLs, stable Discord assets, and ephemeral attachments are not relayed. Deleted attachments and old unsupported proxy-only image paths may still need replacing.
 
 ### GitHub Actions
 

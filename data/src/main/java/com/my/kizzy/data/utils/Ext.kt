@@ -113,17 +113,6 @@ fun ApplicationInfo.toBitmap(context: Context): Bitmap? {
     }
     return bitmap
 }
-// Old presets and uploaded images can contain Discord gateway attachment paths.
-fun String.toPresenceImage(): String? {
-    val value = trim().removePrefix("mp:").trimStart('/')
-    return when {
-        value.startsWith("https://", ignoreCase = true) || value.startsWith("http://", ignoreCase = true) -> value
-        value.startsWith("attachments/") || value.startsWith("ephemeral-attachments/") -> "https://cdn.discordapp.com/$value"
-        value.matches(Regex("[a-zA-Z0-9_]{1,64}")) -> value // Registered application asset key.
-        else -> null
-    }
-}
-
 fun String.toRpcImage(): RpcImage? {
     return if (this.isBlank())
         null

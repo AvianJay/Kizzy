@@ -49,7 +49,7 @@ jobs:
         run: python3 .github/scripts/install_discord_sdk.py
 
       - name: Run deterministic regression tests
-        run: bash ./gradlew :data:testDebugUnitTest --tests 'com.my.kizzy.data.VersionTest' --tests 'com.my.kizzy.data.get_current_data.media.MediaPlaybackEndDelayTest'
+        run: bash ./gradlew :data:testDebugUnitTest --tests 'com.my.kizzy.data.VersionTest' --tests 'com.my.kizzy.data.get_current_data.media.MediaPlaybackEndDelayTest' --tests 'com.my.kizzy.data.utils.PresenceImageTest'
 
       - name: Assemble SDK-enabled debug APK
         run: bash ./gradlew :app:assembleDebug -PrequireDiscordSdk=true
