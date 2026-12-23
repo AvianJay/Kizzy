@@ -95,9 +95,6 @@ fun Home(
     navigateToLogsScreen: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    var homeItems by remember {
-        mutableStateOf(features)
-    }
     var showUpdateDialog by remember {
         mutableStateOf(false)
     }
@@ -108,12 +105,6 @@ fun Home(
             rememberTopAppBarState(),
             canScroll = { true })
     val isCollapsed = scrollBehavior.state.collapsedFraction > 0.55f
-
-    OnLifecycleEvent { _, event ->
-        if (event == Lifecycle.Event.ON_RESUME) {
-            homeItems = features
-        }
-    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -251,19 +242,7 @@ fun Home(
                     )
                 }
                 item {
-                    Features(homeItems) {
-                        homeItems = homeItems.mapIndexed { j, item ->
-                            if (it == j) {
-                                item.copy(isChecked = !item.isChecked)
-                            } else {
-                                if (item.isChecked) {
-                                    item.copy(isChecked = false)
-                                } else {
-                                    item
-                                }
-                            }
-                        }
-                    }
+                    Features(features)
                 }
             }
             when (state) {

@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
     implementation (libs.blankj.utilcodex)
     implementation(libs.androidx.material)
     implementation(libs.kotlinx.serialization.json)

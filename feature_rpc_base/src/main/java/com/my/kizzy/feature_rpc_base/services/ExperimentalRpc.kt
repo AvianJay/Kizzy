@@ -37,6 +37,8 @@ import com.my.kizzy.data.rpc.Timestamps
 import com.my.kizzy.domain.interfaces.Logger
 import com.my.kizzy.domain.model.rpc.RpcButtons
 import com.my.kizzy.feature_rpc_base.Constants
+import com.my.kizzy.feature_rpc_base.RpcMode
+import com.my.kizzy.feature_rpc_base.RpcServiceState
 import com.my.kizzy.feature_rpc_base.setLargeIcon
 import com.my.kizzy.preference.Prefs
 import com.my.kizzy.resources.R
@@ -174,6 +176,7 @@ class ExperimentalRpc : Service() {
                     startAppDetectionCoroutine()
                 }
             }
+            RpcServiceState.started(this, RpcMode.EXPERIMENTAL)
         }
         return super.onStartCommand(intent, flags, startId)
     }
@@ -484,6 +487,7 @@ class ExperimentalRpc : Service() {
     }
 
     override fun onDestroy() {
+        RpcServiceState.stopped(this)
         mediaSessionManager.removeOnActiveSessionsChangedListener(::activeSessionsListener)
         currentMediaController?.unregisterCallback(mediaControllerCallback)
         scope.cancel()

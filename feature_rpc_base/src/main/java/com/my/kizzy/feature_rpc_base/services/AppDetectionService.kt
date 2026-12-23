@@ -29,6 +29,8 @@ import com.my.kizzy.data.rpc.KizzyRPC
 import com.my.kizzy.data.rpc.RpcImage
 import com.my.kizzy.domain.model.rpc.RpcButtons
 import com.my.kizzy.feature_rpc_base.Constants
+import com.my.kizzy.feature_rpc_base.RpcMode
+import com.my.kizzy.feature_rpc_base.RpcServiceState
 import com.my.kizzy.feature_rpc_base.setLargeIcon
 import com.my.kizzy.preference.Prefs
 import com.my.kizzy.resources.R
@@ -72,11 +74,13 @@ class AppDetectionService : Service() {
             startService(Intent(this, AppDetectionService::class.java))
         } else {
             handleAppDetection()
+            RpcServiceState.started(this, RpcMode.APP_DETECTION)
         }
         return super.onStartCommand(intent, flags, startId)
     }
 
     override fun onDestroy() {
+        RpcServiceState.stopped(this)
         scope.cancel()
         kizzyRPC.closeRPC()
         super.onDestroy()

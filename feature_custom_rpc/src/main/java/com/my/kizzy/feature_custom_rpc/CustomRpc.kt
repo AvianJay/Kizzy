@@ -70,7 +70,8 @@ import com.my.kizzy.feature_custom_rpc.components.sheet.RequestStoragePermission
 import com.my.kizzy.feature_custom_rpc.components.sheet.SaveConfigDialog
 import com.my.kizzy.feature_custom_rpc.components.sheet.ShareConfig
 import com.my.kizzy.feature_custom_rpc.components.sheet.dataToString
-import com.my.kizzy.feature_rpc_base.AppUtils
+import com.my.kizzy.feature_rpc_base.RpcMode
+import com.my.kizzy.feature_rpc_base.RpcServiceState
 import com.my.kizzy.feature_rpc_base.services.AppDetectionService
 import com.my.kizzy.feature_rpc_base.services.CustomRpcService
 import com.my.kizzy.feature_rpc_base.services.ExperimentalRpc
@@ -212,7 +213,7 @@ private fun RpcTextFieldsColumn(
 ) {
     val context = LocalContext.current
     var isCustomRpcEnabled by remember {
-        mutableStateOf(AppUtils.customRpcRunning())
+        mutableStateOf(RpcMode.CUSTOM in RpcServiceState.activeModes.value)
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize()
@@ -230,6 +231,7 @@ private fun RpcTextFieldsColumn(
                         context.stopService(Intent(context, ExperimentalRpc::class.java))
                         val intent = Intent(context, CustomRpcService::class.java)
                         val string = uiState.rpcConfig.dataToString()
+                        intent.putExtra(CustomRpcService.EXTRA_RPC_MODE, RpcMode.CUSTOM.name)
                         intent.putExtra("RPC", string)
                         Prefs[Prefs.LAST_RUN_CUSTOM_RPC] = string
                         context.startService(intent)

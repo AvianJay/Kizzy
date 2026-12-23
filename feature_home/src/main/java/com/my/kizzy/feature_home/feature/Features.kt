@@ -53,7 +53,7 @@ import com.my.kizzy.ui.components.KSwitch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Features(
-    homeItems: List<HomeFeature> = emptyList(), onValueUpdate: (Int) -> Unit
+    homeItems: List<HomeFeature> = emptyList()
 ) {
     val uriHandler = LocalUriHandler.current
     val brush = Brush.linearGradient(
@@ -158,7 +158,6 @@ fun Features(
                                         modifier = Modifier.rotate(-90f),
                                         onClick = {
                                             homeItems[i].onCheckedChange(!homeItems[i].isChecked)
-                                            onValueUpdate(i)
                                         }
                                     )
                                 }
@@ -228,7 +227,6 @@ fun Features(
                                     modifier = Modifier.rotate(-90f),
                                     onClick = {
                                         homeItems[i].onCheckedChange(!homeItems[i].isChecked)
-                                        onValueUpdate(i)
                                     }
                                 )
                             }

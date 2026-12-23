@@ -23,6 +23,8 @@ import android.os.PowerManager.WakeLock
 import com.my.kizzy.data.utils.toRpcImage
 import com.my.kizzy.domain.model.rpc.RpcConfig
 import com.my.kizzy.feature_rpc_base.Constants
+import com.my.kizzy.feature_rpc_base.RpcMode
+import com.my.kizzy.feature_rpc_base.RpcServiceState
 import com.my.kizzy.feature_rpc_base.setLargeIcon
 import com.my.kizzy.resources.R
 import dagger.hilt.android.AndroidEntryPoint
@@ -78,6 +80,13 @@ class CustomRpcService : Service() {
                 startForeground(Constants.NOTIFICATION_ID, notification, FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             }
 
+            val mode = if (intent?.getStringExtra(EXTRA_RPC_MODE) == RpcMode.CONSOLE.name) {
+                RpcMode.CONSOLE
+            } else {
+                RpcMode.CUSTOM
+            }
+            RpcServiceState.started(this, mode)
+
             val powerManager = getSystemService(POWER_SERVICE) as PowerManager
             wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKELOCK)
             wakeLock?.acquire()
@@ -116,6 +125,7 @@ class CustomRpcService : Service() {
     }
 
     override fun onDestroy() {
+        RpcServiceState.stopped(this)
         scope.cancel()
         kizzyRPC.closeRPC()
         wakeLock?.let {
@@ -130,5 +140,6 @@ class CustomRpcService : Service() {
 
     companion object {
         const val WAKELOCK = "kizzy:CustomRPC"
+        const val EXTRA_RPC_MODE = "com.my.kizzy.extra.RPC_MODE"
     }
 }

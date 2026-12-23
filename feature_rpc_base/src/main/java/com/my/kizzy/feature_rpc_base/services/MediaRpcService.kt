@@ -30,6 +30,8 @@ import com.my.kizzy.data.rpc.KizzyRPC
 import com.my.kizzy.domain.interfaces.Logger
 import com.my.kizzy.domain.model.rpc.RpcButtons
 import com.my.kizzy.feature_rpc_base.Constants
+import com.my.kizzy.feature_rpc_base.RpcMode
+import com.my.kizzy.feature_rpc_base.RpcServiceState
 import com.my.kizzy.feature_rpc_base.setLargeIcon
 import com.my.kizzy.preference.Prefs
 import com.my.kizzy.preference.Prefs.MEDIA_RPC_ENABLE_TIMESTAMPS
@@ -230,20 +232,19 @@ class MediaRpcService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        intent?.let {
-            it.action?.let { ac ->
-                if (ac == Constants.ACTION_STOP_SERVICE)
-                    stopSelf()
-                else if (ac == Constants.ACTION_RESTART_SERVICE) {
-                    stopSelf()
-                    startService(Intent(this, MediaRpcService::class.java))
-                }
+        when (intent?.action) {
+            Constants.ACTION_STOP_SERVICE -> stopSelf()
+            Constants.ACTION_RESTART_SERVICE -> {
+                stopSelf()
+                startService(Intent(this, MediaRpcService::class.java))
             }
+            else -> RpcServiceState.started(this, RpcMode.MEDIA)
         }
         return super.onStartCommand(intent, flags, startId)
     }
 
     override fun onDestroy() {
+        RpcServiceState.stopped(this)
         mediaSessionManager.removeOnActiveSessionsChangedListener(::activeSessionsListener)
         currentMediaController?.unregisterCallback(mediaControllerCallback)
         scope.cancel()

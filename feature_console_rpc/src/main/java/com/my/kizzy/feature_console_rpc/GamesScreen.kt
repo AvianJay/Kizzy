@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.my.kizzy.domain.model.Game
 import com.my.kizzy.domain.model.rpc.RpcConfig
+import com.my.kizzy.feature_rpc_base.RpcMode
 import com.my.kizzy.feature_rpc_base.services.AppDetectionService
 import com.my.kizzy.feature_rpc_base.services.CustomRpcService
 import com.my.kizzy.feature_rpc_base.services.ExperimentalRpc
@@ -93,7 +94,9 @@ fun GamesScreen(
     }
     var searchText by remember { mutableStateOf("") }
 
-    val intent = Intent(context, CustomRpcService::class.java)
+    val intent = Intent(context, CustomRpcService::class.java).apply {
+        putExtra(CustomRpcService.EXTRA_RPC_MODE, RpcMode.CONSOLE.name)
+    }
     Scaffold(
         Modifier.fillMaxSize(),
         topBar = {
