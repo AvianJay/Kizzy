@@ -62,7 +62,7 @@ class ApiService @Inject constructor(
 
     suspend fun checkForUpdate() = runCatching {
         client.get {
-            url("$githubBaseUrl/repos/dead8309/Kizzy/releases/latest")
+            url("$githubBaseUrl/repos/AvianJay/Kizzy/releases?per_page=1")
         }
     }
 }

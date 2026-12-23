@@ -9,15 +9,15 @@
 <img src="https://img.shields.io/badge/Minimum%20SDK-27-%23?&style=flat-square&color=5b5ef7">
 
 
-<img src="https://img.shields.io/github/downloads/dead8309/Kizzy/total?&style=flat-square&color=5b5ef7">
+<img src="https://img.shields.io/github/downloads/AvianJay/Kizzy/total?&style=flat-square&color=5b5ef7">
 
 
-<a href="https://github.com/dead8309/Kizzy/releases/latest">
-<img alt="Release" src="https://img.shields.io/github/v/release/dead8309/Kizzy?&style=flat-square&color=5b5ef7&display_name=release">
+<a href="https://github.com/AvianJay/Kizzy/releases">
+<img alt="Release" src="https://img.shields.io/github/v/release/AvianJay/Kizzy?include_prereleases&&style=flat-square&color=5b5ef7&display_name=release">
 </a>
 
 
-<img src="https://img.shields.io/github/actions/workflow/status/dead8309/Kizzy/build.yml?branch=master?&style=flat-square&color=5b5ef7">
+<img src="https://img.shields.io/github/actions/workflow/status/AvianJay/Kizzy/build.yml?branch=master?&style=flat-square&color=5b5ef7">
 
 
 <img src="https://img.shields.io/badge/kotlin-5b5ef7.svg?logo=kotlin&logoColor=white&style=flat-square">
@@ -56,13 +56,16 @@ Check out our [QuickStart Guide](https://kizzydocs.vercel.app/quickstart/install
 
 
 ## Download
+
+This is AvianJay's unofficial Social SDK fork of [upstream Kizzy](https://github.com/dead8309/Kizzy). Download this fork's experimental builds from its own Releases page. They are debug-signed and may require a fresh installation if replacing a differently signed build.
+
 > **Warning**
 > If you're thinking about downloading a Kizzy clone or app from any third-party service (other than the ones listed in our repository), think again! We can't be held responsible for any issues that may arise with your account as a result. Stay safe and stick to our trusted download links for the genuine app.
 
 Kizzy uses the Discord Social SDK (1.10+) to publish Rich Presence through the Discord app on the same device. Install Discord and sign in there; Kizzy does not require a separate login, OAuth authorization, or a user token.
 
 
-<a href="https://github.com/dead8309/Kizzy/releases/latest">
+<a href="https://github.com/AvianJay/Kizzy/releases">
 <img src="https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white"
      alt="Download from GitHub"
      height="60">

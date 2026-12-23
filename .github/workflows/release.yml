@@ -1,0 +1,110 @@
+name: Publish Social SDK Prerelease
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-sdk-prerelease
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'AvianJay/Kizzy' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Read prerelease version
+        id: version
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re, tomllib
+          from pathlib import Path
+          version = tomllib.loads(Path("gradle/libs.versions.toml").read_text())["versions"]["version-name"]
+          if not re.fullmatch(r"\d+\.\d+(?:\.\d+)?-[A-Za-z0-9.-]+", version):
+              raise SystemExit("An explicit prerelease version is required")
+          if not Path(f"metadata/release-notes/{version}.md").is_file():
+              raise SystemExit("Missing release notes")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"version={version}\n")
+          PY
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: gradle
+
+      - name: Install Discord Social SDK
+        env:
+          DISCORD_SDK_AAR: ${{ secrets.DISCORD_SDK_AAR }}
+        run: python3 .github/scripts/install_discord_sdk.py
+
+      - name: Run deterministic regression tests
+        run: bash ./gradlew :data:testDebugUnitTest --tests 'com.my.kizzy.data.VersionTest' --tests 'com.my.kizzy.data.get_current_data.media.MediaPlaybackEndDelayTest'
+
+      - name: Assemble SDK-enabled debug APK
+        run: bash ./gradlew :app:assembleDebug -PrequireDiscordSdk=true
+
+      - name: Prepare APK and checksum
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, shutil, zipfile
+          from pathlib import Path
+          files = list(Path("app/build/outputs/apk/debug").glob("*.apk"))
+          if len(files) != 1:
+              raise SystemExit("Expected exactly one APK")
+          apk = files[0]
+          with zipfile.ZipFile(apk) as z:
+              if z.testzip() is not None or not any(n.startswith("lib/") and n.endswith("/libkizzy_discord.so") for n in z.namelist()):
+                  raise SystemExit("APK invalid or missing Discord native bridge")
+          version = os.environ["VERSION"]
+          dist = Path("dist")
+          dist.mkdir()
+          shutil.copyfile(apk, dist / f"Kizzy-{version}-debug.apk")
+          shutil.copyfile(f"metadata/release-notes/{version}.md", dist / "release-notes.md")
+          PY
+          cd dist
+          sha256sum "Kizzy-$VERSION-debug.apk" > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check SHA256SUMS
+          gh release create "v$VERSION" "Kizzy-$VERSION-debug.apk" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Kizzy $VERSION" --prerelease --notes-file release-notes.md

@@ -67,9 +67,12 @@ class KizzyRepositoryImpl @Inject constructor(
 
 suspend fun HttpResponse.releaseBody(): Release {
     return if (this.status.value == 200) {
-        Prefs.saveLatestRelease(this.body())
-        this.body()
+        val release = this.body<List<Release>>().firstOrNull() ?: Release()
+        Prefs.saveLatestRelease(release)
+        release
     } else {
-        Prefs.getSavedLatestRelease() ?: Release()
+        Prefs.getSavedLatestRelease()
+            ?.takeIf { it.htmlUrl?.startsWith("https://github.com/AvianJay/Kizzy/releases/") == true }
+            ?: Release()
     }
 }
